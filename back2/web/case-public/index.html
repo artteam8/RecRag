@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>MedAI — результат для пациента</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" type="text/css" href="/assets/styles.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #f9ffff 0, #f5f7fb 50%, #edf2ff 100%);
+      color: #1f2933;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .home-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1f2933;
+      background: #e5edff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 8px 20px rgba(148, 163, 184, 0.35);
+    }
+
+    .home-btn:hover {
+      background: #d4e2ff;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(148, 163, 184, 0.45);
+    }
+
+    header {
+      padding: 20px 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      padding: 24px 24px 20px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      max-width: 720px;
+      width: 100%;
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .card-subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+    .patient-name {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .patient-diag {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+    .response-body {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(248, 250, 252, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.5);
+      min-height: 120px;
+      font-size: 18px;
+      color: #4b5563;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    footer {
+      padding: 14px 24px 22px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+	    /* Chat fixed at bottom */
+    .chat {
+      flex-shrink: 0;
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+      background: white;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      width: 100%;
+    }
+
+    .chat .input {
+      flex: 1;
+      padding: 12px 18px;
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .chat .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(60, 146, 222, 0.15);
+    }
+
+    .chat .primary-btn {
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .field-label span {
+      color: #ef4444;
+    }
+
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="card-title">Результат анализа</div>
+      <div class="card-subtitle">Информация представлена в упрощённой форме и не заменяет консультацию врача.</div>
+    </header>
+    <main>
+      <section class="card">
+        <div class="patient-name" id="patientName"></div>
+        <div class="patient-diag" id="patientDiag"></div>
+        <div class="response-body" id="patientResponse">
+          Загрузка данных исследования...
+        </div>
+	<div class="chat" style="margin-top: 20px; display: none">
+    		<input class="input" type="text" id="user_input" placeholder="Type your message..."/>
+    		<button type="button" class="primary-btn" id="send_btn">Send</button>
+	</div>
+	<div class="status" id="statusText">
+
+
+      </section>
+    </main>
+    <footer>
+      Этот сервис предназначен для дополнительной информации и не является медицинским заключением.
+    </footer>
+  </div>
+
+  <script>
+
+        document.addEventListener('DOMContentLoaded', () => {
+    const nameEl = document.getElementById('patientName');
+    const diagEl = document.getElementById('patientDiag');
+    const respEl = document.getElementById('patientResponse');
+	const statusText = document.getElementById('statusText');
+    	});
+
+
+    function getQueryParams() {
+      return new URLSearchParams(window.location.search);
+    }
+
+    async function loadPublicCase() {
+
+      const qs = getQueryParams();
+      if (!qs.has('id')) {
+        respEl.textContent = 'Не указан идентификатор исследования.';
+        return;
+      }
+      const id = qs.get('id');
+
+	    startWebSocketDescription(id);
+
+      /*try {
+        const resp = await fetch(`/api/case-public-data?id=${encodeURIComponent(id)}`, {
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (!resp.ok) {
+          respEl.textContent = 'Не удалось загрузить данные исследования.';
+          return;
+        }
+
+        const data = await resp.json();
+        console.log(data)
+        nameEl.textContent = data.full_name || 'Пациент';
+        diagEl.textContent = data.diagnosis_short ? `Краткий диагноз: ${data.diagnosis_short}` : '';
+        respEl.textContent = data.result || 'Результат будет доступен после анализа врачом.';
+      } catch (e) {
+        console.error(e);
+        respEl.textContent = 'Ошибка при загрузке данных исследования.';
+      }
+	*/
+    }
+
+
+
+      function startWebSocketDescription(patientId) {
+        const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        const wsUrl = `${proto}://${window.location.host}/api/case-public-data/ws`;
+        const ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          ws.send(JSON.stringify({ patient_id: patientId }));
+          statusText.textContent = 'Анализ запущен, ждём результат...';
+        };
+
+        ws.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+
+          if (msg.type === 'status') {
+            statusText.textContent = msg.message;
+          }
+
+	if (msg.type === 'result') {
+	    let htmlString = '';
+	    console.log(msg.result);
+    const respEl = document.getElementById('patientResponse');
+        respEl.textContent = msg.result || 'Результат будет доступен после анализа врачом.';
+	    statusText.textContent = 'Анализ выполнен.';
+
+		/*
+	if (typeof msg.result === 'string') {
+        	try {
+            		msg.result = JSON.parse(msg.result);
+            		console.log('parsed result:', msg.result);
+        	} catch (e) {
+            		console.warn('Не удалось распарсить result как JSON, используется как есть');
+        	}
+    	}
+	    
+	    if (Array.isArray(msg.result)) {
+	        msg.result.forEach(item => {   // переименовал внутреннюю переменную
+	            let role = item.role || '';
+		    if (role == "assistant") role = "AI помощник";
+		    if (role == "user") role = "Вы";
+	            const content = item.content || '';
+			htmlString += `<div class="message-item"><h2>${role}: </h2><div>${content}</div></div>`;
+	        });
+	    } else {
+	        // Если пришёл не массив (например, строковая заглушка)
+	        const fallback = msg.result || 'Ответ получен, но формат неизвестен.';
+	        htmlString = `<div>${fallback}</div>`;
+	        statusText.textContent = 'Анализ выполнен, но формат данных неожиданный.';
+	        statusText.className = 'status warning';
+	    }
+
+        	respEl.textContent = htmlString || 'Результат будет доступен после анализа врачом.';
+	
+	*/
+	    /*
+	    setResponseHtml(htmlString);
+	    statusText.textContent = 'Анализ выполнен.';
+	    statusText.className = 'status success';
+	
+	    lastPatientId = msg.patient_id || patientId;
+	    shareBtn.disabled = false;
+	
+	    submitBtn.disabled = false;
+	    submitLabel.textContent = 'Отправить на анализ';
+	    ws.close();
+	    */
+	}
+
+          if (msg.type === 'error') {
+            statusText.textContent = 'Ошибка: ' + msg.message;
+            statusText.className = 'status error';
+            //submitBtn.disabled = false;
+            //submitLabel.textContent = 'Отправить на анализ';
+            ws.close();
+          }
+        };
+
+        ws.onerror = (e) => {
+          console.error('WS error', e);
+          statusText.textContent = 'Ошибка WebSocket соединения.';
+          statusText.className = 'status error';
+          //submitBtn.disabled = false;
+          //submitLabel.textContent = 'Отправить на анализ';
+        };
+
+        ws.onclose = () => {
+          console.log('WS closed');
+        };
+      }
+
+
+
+
+
+
+
+
+    loadPublicCase();
+  </script>
+</body>
+</html>

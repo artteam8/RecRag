@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>MedAI — дело пациента</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" type="text/css" href="/assets/styles.css" />
+  <style>
+    :root {
+      --bg-main: #f5f7fb;
+      --card-bg: #ffffff;
+      --primary: #3c92de;
+      --primary-soft: #83bcfc;
+      --accent: #366169;
+      --danger: #e53935;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --border-soft: #d0d7e2;
+      --radius-lg: 20px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #f9ffff 0, var(--bg-main) 50%, #edf2ff 100%);
+      color: var(--text-main);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-top-actions {
+      max-width: 1080px;
+      margin: 0 auto 8px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .home-div{
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1f2933;
+      background: #e5edff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 8px 20px rgba(148, 163, 184, 0.25);
+    }
+
+    .home-btn:hover {
+      background: #d4e2ff;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(148, 163, 184, 0.35);
+    }
+
+    header {
+      padding: 20px 24px;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-soft));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 24px;
+      max-width: 1080px;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 24px 24px 20px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .card-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .patient-name {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .patient-diag {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .badge-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.08);
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    /* компактный блок ответа на карточке */
+    .response-body {
+      margin-top: 8px;
+      padding: 0;
+      border-radius: 14px;
+      background: rgba(248, 250, 252, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.5);
+      min-height: 160px;
+      cursor: pointer;
+      overflow: hidden;
+      max-height: 360px;
+      position: relative;
+    }
+
+    .response-placeholder {
+      color: var(--text-muted);
+      padding: 12px;
+    }
+
+    .response-frame {
+      width: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .files-list {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-link {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(248,250,252,0.9);
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-link:hover {
+      background: rgba(59,130,246,0.06);
+      border-color: rgba(148,163,184,0.8);
+    }
+
+    .primary-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-soft));
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.03);
+      box-shadow: 0 16px 38px rgba(37, 99, 235, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .status.success {
+      color: #16a34a;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    footer {
+      padding: 14px 24px 22px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Overlay - full size as before */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .overlay-content {
+      background: #ffffff;
+      max-width: 960px;
+      width: 90%;
+      height: 90vh;        /* Explicit height to fill screen */
+      max-height: 90vh;
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;     /* Prevents content from spilling out */
+    }
+
+    .overlay-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+      flex-shrink: 0;       /* Never shrink */
+    }
+
+    .overlay-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .overlay-close {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+      padding: 4px 8px;
+      color: var(--text-muted);
+    }
+
+    .overlay-close:hover {
+      color: var(--text-main);
+    }
+
+    .overlay-body {
+      flex: 1;              /* Takes all remaining space */
+      display: flex;
+      flex-direction: column;
+      min-height: 0;        /* Important for nested flex */
+      padding: 0;
+      overflow: hidden;     /* Iframe handles its own scrolling */
+      width: 80%;
+      align-self: center;
+    }
+
+    /* iframe fills the space above chat */
+    #overlayFrame {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border: 0;
+      display: block;
+    }
+
+    /* Chat fixed at bottom */
+    .chat {
+      flex-shrink: 0;
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+      background: white;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      width: 100%;
+    }
+
+    .chat .input {
+      flex: 1;
+      padding: 12px 18px;
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .chat .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(60, 146, 222, 0.15);
+    }
+
+    .chat .primary-btn {
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .field-label span {
+      color: #ef4444;
+    }
+
+    .textarea {
+      width: 100%;
+      height: 60%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div>
+          <div class="brand-title">MedAI Assistant</div>
+          <div class="brand-sub">Помощник врача по анализу исследований</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-top-actions">
+      <button type="button" class="home-btn" id="homeBtn">
+        На главную
+      </button>
+    </div>
+    <main>
+      <div class="layout">
+        <!-- Левая карточка: информация о пациенте -->
+        <section class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <div class="card-title">Информация о пациенте</div>
+              <p class="card-subtitle">
+                Здесь отображаются основные данные пациента и краткое описание случая.
+              </p>
+            </div>
+            <button type="button" class="primary-btn" id="shareBtn" disabled>
+              Поделиться с пациентом
+            </button>
+          </div>
+          <div class="patient-name" id="patientName">Пациент</div>
+          <div class="patient-diag" id="patientDiag"></div>
+          <div class="files-list" id="filesList"></div>
+          <div class="status" id="statusText"></div>
+	<label class="field-label">План лечения:</label>
+              <textarea
+                class="textarea"
+                name="description"
+		id="planInput"
+              ></textarea>
+            <button type="button" class="primary-btn" id="saveBtn" onclick="updatePlan(event)">
+		    Сохранить план
+            </button>
+        </section>
+
+        <!-- Правая карточка: ответ для врача -->
+        <section class="card response-card">
+          <div class="card-header">
+            <div class="card-title">Ответ ассистента для врача</div>
+            <p class="card-subtitle">
+              Это сохранённый текстовый ответ модели. Нажмите на него, чтобы развернуть на весь экран.
+            </p>
+          </div>
+          <div class="response-body" id="responseBox">
+            <div class="response-placeholder">
+              Ответ ещё не загружен или исследование не найдено.
+            </div>
+            <iframe id="responseFrame" class="response-frame"></iframe>
+          </div>
+          
+          <div class="actions" style="margin-top: 20px">
+            <button type="submit" class="primary-btn" onclick="openOverlay()">
+              <span id="submitLabel">Открыть на весь экран</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      Этот сервис предназначен для дополнительной информации и не является медицинским заключением.
+    </footer>
+  </div>
+
+  <!-- Оверлей для полноэкранного ответа -->
+  <div class="overlay" id="responseOverlay">
+    <div class="overlay-content" id="overlayContent">
+      <div class="overlay-header">
+        <div class="overlay-title">Ответ ассистента</div>
+        <button class="overlay-close" id="overlayClose" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="overlay-body" id="overlayBody">
+        <iframe id="overlayFrame"></iframe>
+	<div class="chat" style="margin-top: 20px">
+    		<input class="input" type="text" id="user_input" placeholder="Type your message..."/>
+    		<button type="button" class="primary-btn" id="send_btn">Send</button>
+	</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const patientNameEl = document.getElementById('patientName');
+    const patientDiagEl = document.getElementById('patientDiag');
+    const filesList = document.getElementById('filesList');
+    const responseBox = document.getElementById('responseBox');
+    const statusText = document.getElementById('statusText');
+    const shareBtn = document.getElementById('shareBtn');
+    let responseFrame = document.getElementById('responseFrame');
+    const overlayFrame = document.getElementById('overlayFrame');
+    const responsePlaceholder = document.querySelector('#responseBox .response-placeholder');
+
+    const overlay = document.getElementById('responseOverlay');
+    const overlayBody = document.getElementById('overlayBody');
+    const overlayClose = document.getElementById('overlayClose');
+    const overlayContent = document.getElementById('overlayContent');
+
+    let lastPatientId = null;
+
+    function setResponseHtml(result) {
+      if (responsePlaceholder) {
+        responsePlaceholder.style.display = 'none';
+      }
+
+	let htmlString = '';
+	//result = result.replace(/'/g, '"');
+	console.log(result);
+	
+    	if (typeof result === 'string') {
+        	try {
+			result = JSON.parse(result);
+            		console.log('parsed result:', result);
+        	} catch (e) {
+        		console.warn('Не удалось распарсить result как JSON, используется как есть');
+		}
+   	}
+	    
+	    if (Array.isArray(result)) {
+	        result.forEach(item => {   // переименовал внутреннюю переменную
+	            let role = item.role || '';
+		    if (role == "assistant") role = "AI помощник";
+		    if (role == "user") role = "Вы";
+	            const content = item.content || '';
+			htmlString += `<div class="message-item"><h2>${role}: </h2><div>${content}</div></div>`;
+	        });
+	    } else {
+	        // Если пришёл не массив (например, строковая заглушка)
+		    console.log("no array");
+	        const fallback = result || 'Ответ получен, но формат неизвестен.';
+	        htmlString = `<div>${fallback}</div>`;
+	        statusText.textContent = 'Анализ выполнен, но формат данных неожиданный.';
+	        statusText.className = 'status warning';
+	    }
+const iframeContent = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Add your CSS here if needed */
+    body { margin: 0; padding: 10px; font-family: Arial, sans-serif; }
+  </style>
+</head>
+<body>
+  ${htmlString}
+</body>
+</html>`;	
+    	responseFrame.srcdoc = iframeContent;
+
+	if (overlay.classList.contains('open')) {
+		closeOverlay();
+		  openOverlay();
+		// Now scroll (with slight delay)
+	}
+
+// подгоняем высоту iframe под контент, чтобы скролл был один
+responseFrame.onload = () => {
+//newFrame.onload = () => {
+  try {
+    const doc = responseFrame.contentDocument || responseFrame.contentWindow.document;
+    const h = doc.documentElement.scrollHeight || doc.body.scrollHeight || 400;
+    // ограничиваем максимальную высоту, чтобы карточка не разъезжалась
+    responseFrame.style.height = Math.min(h, 500) + 'px';
+
+    // Теперь прокручиваем к последнему элементу
+    if (Array.isArray(result) && result.length > 0) {
+      const items = doc.querySelectorAll('.message-item');
+      if (items.length > 0) {
+        const lastItem = items[items.length - 1];
+        // Добавляем небольшой отступ, чтобы элемент не прилипал к самому верху
+        lastItem.style.scrollMarginTop = '20px';
+        console.log("last item: "); // или просто lastItem для лога
+        console.log(lastItem.innerHTML); // или просто lastItem для лога
+        lastItem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  } catch (e) {
+    console.error('Cannot resize or scroll responseFrame', e);
+  }
+};
+}
+
+    function getQueryParams() {
+      return new URLSearchParams(window.location.search);
+    }
+
+    async function initCase() {
+      const qs = getQueryParams();
+      if (!qs.has('id')) {
+        statusText.textContent = 'Не указан идентификатор дела.';
+        statusText.className = 'status error';
+        return;
+      }
+      const id = qs.get('id');
+      lastPatientId = id;
+
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        window.location.replace('/login');
+        return;
+      }
+
+      try {
+        const resp = await fetch(`/api/case-data?id=${encodeURIComponent(id)}`, {
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (resp.status === 401 || resp.status === 403) {
+          localStorage.removeItem('access_token');
+          window.location.replace('/login');
+          return;
+        }
+
+        if (!resp.ok) {
+          statusText.textContent = 'Не удалось загрузить данные пациента.';
+          statusText.className = 'status error';
+          return;
+        }
+
+        const data = await resp.json();
+
+        // Основная информация
+        patientNameEl.textContent = data.full_name || 'Пациент';
+        patientDiagEl.textContent = data.diagnosis_short
+          ? `Краткая информация: ${data.diagnosis_short}`
+          : '';
+
+        // Ответ для врача
+        if (data.result) {
+          const html = data.result; // предполагаем, что это уже HTML
+          setResponseHtml(html);
+        } else {
+          responsePlaceholder.style.display = '';
+          responseFrame.srcdoc = '';
+          //responseFrame.innerHTML = '';
+          responseFrame.style.height = '0';
+        }
+
+        // Файлы
+        filesList.innerHTML = '';
+        if (data.files) {
+          try {
+            const files = JSON.parse(data.files);
+            files.forEach(f => {
+              const a = document.createElement('a');
+              a.href = f.path;
+              a.textContent = f.name || 'Файл';
+              a.className = 'file-link';
+              a.download = '';
+              filesList.appendChild(a);
+            });
+          } catch (e) {
+            console.error('Не удалось распарсить files:', e);
+          }
+        }
+
+        shareBtn.disabled = false;
+        statusText.textContent = '';
+        statusText.className = 'status';
+      } catch (e) {
+        console.error(e);
+        statusText.textContent = 'Ошибка при загрузке данных пациента.';
+        statusText.className = 'status error';
+      }
+    }
+
+    /*
+    function openOverlay() {
+      overlayFrame.srcdoc = responseFrame.srcdoc;
+      //overlayFrame.srcdoc = responseFrame.innerHTML;
+      overlay.classList.add('open');
+
+      overlayFrame.onload = () => {
+        try {
+          const doc = overlayFrame.contentDocument || overlayFrame.contentWindow.document;
+          // уберём стандартный margin у body, чтобы не было лишних отступов
+          if (doc && doc.body) {
+            doc.body.style.margin = '0';
+          }
+	  setTimeout(() => {
+        	// Identify the actual scrollable element – usually #responseOverlay or #overlayBody
+        	const scrollable = document.getElementById('responseOverlay'); // or '#responseOverlay'
+        	if (scrollable) {
+          	    scrollable.scrollTop = scrollable.scrollHeight;
+        	}
+      	  }, 10);
+        } catch (e) {
+          console.error('Cannot adjust overlayFrame', e);
+        }
+      };
+    }
+    */
+
+    function openOverlay() {
+  overlayFrame.srcdoc = responseFrame.srcdoc; // или другой источник
+  overlay.classList.add('open');
+
+  overlayFrame.onload = () => {
+    try {
+      const iframeDoc = overlayFrame.contentDocument || overlayFrame.contentWindow.document;
+      if (!iframeDoc) return;
+
+      // Убираем margin у body (опционально)
+      if (iframeDoc.body) {
+        iframeDoc.body.style.margin = '0';
+      }
+
+      // Даём время на рендеринг (особенно если внутри есть изображения или скрипты)
+      setTimeout(() => {
+        // Пытаемся прокрутить html (documentElement)
+        if (iframeDoc.documentElement && iframeDoc.documentElement.scrollHeight > iframeDoc.documentElement.clientHeight) {
+          iframeDoc.documentElement.scrollTop = iframeDoc.documentElement.scrollHeight;
+        }
+        // Если не вышло, пробуем body
+        else if (iframeDoc.body && iframeDoc.body.scrollHeight > iframeDoc.body.clientHeight) {
+          iframeDoc.body.scrollTop = iframeDoc.body.scrollHeight;
+        }
+        // Если оба не подошли, ищем первый элемент с прокруткой
+        else {
+          const elements = iframeDoc.querySelectorAll('*');
+          for (let el of elements) {
+            if (el.scrollHeight > el.clientHeight) {
+              const style = window.getComputedStyle(el);
+              if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+                el.scrollTop = el.scrollHeight;
+                break;
+              }
+            }
+          }
+        }
+      }, 100); // при необходимости увеличьте задержку (до 300-500)
+    } catch (e) {
+      console.error('Ошибка доступа к iframe', e);
+    }
+  };
+}
+
+async function updatePlan(event) {
+    const planTextarea = document.getElementById('planInput');  // keep the element
+    const planValue = planTextarea.value;                       // get its value
+    const updateInDb = !!event;  // true if called from onclick, false otherwise
+
+	const token = localStorage.getItem('access_token');
+      if (!token) {
+        window.location.replace('/login');
+        return;
+      }
+
+      console.log(lastPatientId);
+      console.log(updateInDb);
+
+    const resp = await fetch(`/api/plan`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',   // important!
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({                     // send as JSON string
+	    id: lastPatientId,
+            plan: planValue,
+            update: updateInDb
+        })
+    });
+
+    if (resp.status === 401 || resp.status === 403) {
+        localStorage.removeItem('access_token');
+        window.location.replace('/login');
+        return;
+    }
+
+    if (!resp.ok) {
+        statusText.textContent = 'Не удалось обновить план.';
+        statusText.className = 'status error';
+        return;
+    }
+
+    const data = await resp.json();
+    statusText.textContent = data.message;
+    planTextarea.value = data.plan;  // update textarea with returned plan
+}
+
+    const sendBtn = document.querySelector('#send_btn');
+    sendBtn.addEventListener('click', function() {
+    	const userInput = document.getElementById('user_input').value;
+        console.log(userInput);
+
+
+	        try {
+          // после успешного HTTP сразу запускаем WebSocket
+          sendBtn.disabled = true;
+          startWebSocketChat(lastPatientId, userInput);
+
+        } catch (err) {
+          console.error(err);
+          statusText.textContent = 'Не удалось создать задание. Попробуйте ещё раз.';
+          statusText.className = 'status error';
+          sendBtn.disabled = false;
+          submitLabel.textContent = 'Отправить на анализ';
+        }
+    });
+
+
+
+
+
+
+
+      function startWebSocketChat(patientId, text) {
+        const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        const wsUrl = `${proto}://${window.location.host}/api/chat/ws`;
+        const ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          ws.send(JSON.stringify({ patient_id: patientId, text: text}));
+          statusText.textContent = 'Анализ запущен, ждём результат...';
+        };
+
+        ws.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+
+          if (msg.type === 'status') {
+            statusText.textContent = msg.message;
+          }
+
+	if (msg.type === 'result') {
+	    let htmlString = '';
+	    console.log(msg.result);
+
+	/*
+	if (typeof msg.result === 'string') {
+        	try {
+            		msg.result = JSON.parse(msg.result);
+            		console.log('parsed result:', msg.result);
+        	} catch (e) {
+            		console.warn('Не удалось распарсить result как JSON, используется как есть');
+        	}
+    	}
+	    
+	    if (Array.isArray(msg.result)) {
+	        msg.result.forEach(item => {   // переименовал внутреннюю переменную
+	            let role = item.role || '';
+		    if (role == "assistant") role = "AI помощник";
+		    if (role == "user") role = "Вы";
+	            const content = item.content || '';
+			htmlString += `<div class="message-item"><h2>${role}: </h2><div>${content}</div></div>`;
+	        });
+	    } else {
+	        // Если пришёл не массив (например, строковая заглушка)
+	        const fallback = msg.result || 'Ответ получен, но формат неизвестен.';
+	        htmlString = `<div>${fallback}</div>`;
+	        statusText.textContent = 'Анализ выполнен, но формат данных неожиданный.';
+	        statusText.className = 'status warning';
+	    }
+	*/
+	
+	    //setResponseHtml(htmlString);
+	    setResponseHtml(msg.result);
+	    statusText.className = 'status success';
+	
+	    shareBtn.disabled = false;
+	
+	    sendBtn.disabled = false;
+	    ws.close();
+	}
+
+          if (msg.type === 'error') {
+            statusText.textContent = 'Ошибка: ' + msg.message;
+            statusText.className = 'status error';
+            sendBtn.disabled = false;
+            submitLabel.textContent = 'Отправить на анализ';
+            ws.close();
+          }
+        };
+
+        ws.onerror = (e) => {
+          console.error('WS error', e);
+          statusText.textContent = 'Ошибка WebSocket соединения.';
+          statusText.className = 'status error';
+          sendBtn.disabled = false;
+          submitLabel.textContent = 'Отправить на анализ';
+        };
+
+        ws.onclose = () => {
+          console.log('WS closed');
+        };
+      }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function closeOverlay() {
+      overlay.classList.remove('open');
+    }
+
+    overlayClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeOverlay();
+    });
+
+    overlay.addEventListener('click', () => {
+      closeOverlay();
+    });
+
+    overlayContent.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    // Поделиться с пациентом
+    shareBtn.addEventListener('click', async () => {
+      if (!lastPatientId) return;
+      const baseUrl = window.location.origin;
+      const url = `${baseUrl}/case-public?id=${encodeURIComponent(lastPatientId)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        statusText.textContent = 'Ссылка для пациента скопирована в буфер обмена.';
+        statusText.className = 'status success';
+      } catch (e) {
+        console.error(e);
+        statusText.textContent = 'Не удалось скопировать ссылку.';
+        statusText.className = 'status error';
+      }
+    });
+    
+    const homeBtn = document.getElementById('homeBtn');
+    if (homeBtn) {
+      homeBtn.addEventListener('click', () => {
+        window.location.href = '/';
+      });
+    }
+
+    function requireAuth() {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        window.location.replace('/login');
+        return null;
+      }
+      return token;
+    }
+
+    // запуск после загрузки DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = requireAuth();
+      if (!token) {
+        // мы уже ушли на /login, дальше код не нужен
+        return;
+      }
+
+      // сюда перенесём остальной инициализационный код страницы
+      initCase();
+	if (typeof lastPatientId !== 'undefined' && lastPatientId) {
+        	updatePlan();
+        }
+    });
+  </script>
+
+  <script>
+  </script>
+</body>
+</html>

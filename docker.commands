@@ -1,0 +1,9 @@
+sudo docker run --name llama-server --gpus all -p 8007:8888 -v ../models:/models ghcr.io/ggml-org/llama.cpp:server-cuda -m /models/qwen4b.gguf -c 8192 -ngl 35 --host 0.0.0.0 --port 8888
+
+cd back
+sudo docker compose build --no-cache
+sudo docker compose up
+
+sudo docker ps -a
+sudo docker stop <>
+sudo docker rm <>

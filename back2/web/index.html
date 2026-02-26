@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>MedAI — пациенты</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-main: #f5f7fb;
+      --card-bg: #ffffff;
+      --primary: #3c92de;
+      --primary-soft: #83bcfc;
+      --accent: #366169;
+      --danger: #e53935;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --border-soft: #d0d7e2;
+      --radius-lg: 20px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #f9ffff 0, var(--bg-main) 50%, #edf2ff 100%);
+      color: var(--text-main);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 20px 24px;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-soft));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .user-info {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .logout-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .logout-link:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .layout {
+      max-width: 1080px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .user-info {
+        text-align: left;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 24px 24px 20px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .card-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .patients-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .patient-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,0.9);
+      transition: box-shadow 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    .patient-item:hover {
+      box-shadow: 0 10px 26px rgba(15,23,42,0.12);
+      transform: translateY(-1px);
+      border-color: rgba(148,163,184,0.7);
+    }
+
+    .patient-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .patient-name {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .patient-diagnosis {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tag-study {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59,130,246,0.07);
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+
+    .patient-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .pill-btn {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(248,250,252,0.9);
+      padding: 5px 10px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--accent);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(59,130,246,0.06);
+      border-color: rgba(148,163,184,0.8);
+    }
+
+    .pill-btn span {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .status.success {
+      color: #16a34a;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    footer {
+      padding: 14px 24px 22px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">M</div>
+      <div>
+        <div class="brand-title">MedAI Assistant</div>
+        <div class="brand-sub">Список пациентов</div>
+      </div>
+    </div>
+    <div class="user-info">
+      Врач: <strong id="doctorName">Профиль</strong><br/>
+      <a href="#" class="logout-link" id="logoutLink">Выйти</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <section class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div class="card-title">Пациенты</div>
+            <p class="card-subtitle">
+              Выберите пациента, чтобы открыть детальную страницу исследования.
+            </p>
+          </div>
+          <button type="button" class="pill-btn" id="newPatientBtn" style="white-space:nowrap;" onclick="window.location.assign('/new-patient')">
+            + Новый пациент
+          </button>
+        </div>
+
+        <div class="patients-list" id="patientsList">
+          <!-- элементы добавляются из JS -->
+        </div>
+
+        <div class="status" id="listStatus">
+          Ссылки для пациентов можно отправлять по почте или в мессенджере.
+        </div>
+      </section>
+
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Подсказка по ссылкам</div>
+          <p class="card-subtitle">
+            У каждого исследования есть две ссылки: врачебная и пациентская.
+          </p>
+        </div>
+        <div class="hint">
+          • Ссылка для врача открывает полную страницу исследования (требуется вход).<br/>
+          • Ссылка для пациента ведёт на упрощённую версию без лишних деталей и без авторизации.<br/>
+          • Ссылки можно копировать кнопками возле каждого пациента.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Этот сервис предназначен для дополнительной информации и не является медицинским заключением.
+  </footer>
+</div>
+
+<script>
+  const patientsList = document.getElementById('patientsList');
+  const listStatus = document.getElementById('listStatus');
+  const logoutLink = document.getElementById('logoutLink');
+  const doctorNameEl = document.getElementById('doctorName');
+
+  function requireAuth() {
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      window.location.replace('/login');
+      return null;
+    }
+    return token;
+  }
+
+  async function loadPatients() {
+    const token = requireAuth();
+    if (!token) return;
+
+    listStatus.textContent = 'Загружаем пациентов...';
+    listStatus.className = 'status';
+
+    try {
+      const resp = await fetch(`/api/patients`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (resp.status === 401 || resp.status === 403) {
+        localStorage.removeItem('access_token');
+        window.location.replace('/login');
+        return;
+      }
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        listStatus.textContent = err.detail || 'Не удалось загрузить список пациентов.';
+        listStatus.className = 'status error';
+        return;
+      }
+
+      const data = await resp.json();
+      buildPatientsList(data);
+      listStatus.textContent = 'Ссылки для пациентов можно отправлять по почте или в мессенджере.';
+      listStatus.className = 'status';
+    } catch (e) {
+      console.error(e);
+      listStatus.textContent = 'Ошибка соединения при загрузке списка.';
+      listStatus.className = 'status error';
+    }
+  }
+
+  function buildPatientsList(patients) {
+    patientsList.innerHTML = '';
+    const baseUrl = window.location.origin;
+
+    patients.forEach((p) => {
+      const item = document.createElement('div');
+      item.className = 'patient-item';
+      item.dataset.caseId = p.id;
+
+      const mainRow = document.createElement('div');
+      mainRow.className = 'patient-main';
+
+      const textBox = document.createElement('div');
+      const nameEl = document.createElement('div');
+      nameEl.className = 'patient-name';
+      nameEl.textContent = p.full_name;
+
+      const diagEl = document.createElement('div');
+      diagEl.className = 'patient-diagnosis';
+      diagEl.textContent = p.diagnosis_short;
+
+      textBox.appendChild(nameEl);
+      textBox.appendChild(diagEl);
+
+      const tag = document.createElement('div');
+      tag.className = 'tag-study';
+      tag.textContent = p.study_type;
+
+      mainRow.appendChild(textBox);
+      mainRow.appendChild(tag);
+
+      const actions = document.createElement('div');
+      actions.className = 'patient-actions';
+
+      const doctorUrl = `${baseUrl}/case?id=${encodeURIComponent(p.id)}`;
+      const patientUrl = `${baseUrl}/case-public?id=${encodeURIComponent(p.id)}`;
+
+      const btnDoctor = document.createElement('button');
+      btnDoctor.type = 'button';
+      btnDoctor.className = 'pill-btn';
+      btnDoctor.innerHTML = 'Ссылка для врача <span>копировать</span>';
+      btnDoctor.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyLink(doctorUrl, 'Ссылка для врача скопирована');
+      });
+
+      const btnPatient = document.createElement('button');
+      btnPatient.type = 'button';
+      btnPatient.className = 'pill-btn';
+      btnPatient.innerHTML = 'Ссылка для пациента <span>копировать</span>';
+      btnPatient.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyLink(patientUrl, 'Ссылка для пациента скопирована');
+      });
+
+      actions.appendChild(btnDoctor);
+      actions.appendChild(btnPatient);
+
+      item.appendChild(mainRow);
+      item.appendChild(actions);
+
+      item.addEventListener('click', () => {
+        window.location.assign(doctorUrl);
+      });
+
+      patientsList.appendChild(item);
+    });
+  }
+
+  async function copyLink(url, successMessage) {
+    try {
+      await navigator.clipboard.writeText(url);
+      listStatus.textContent = successMessage;
+      listStatus.className = 'status success';
+    } catch (e) {
+      console.error(e);
+      listStatus.textContent = 'Не удалось скопировать ссылку.';
+      listStatus.className = 'status error';
+    }
+  }
+
+  logoutLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('access_token');
+    window.location.replace('/login');
+  });
+
+  doctorNameEl.textContent = 'Профиль';
+
+  loadPatients();
+</script>
+
+</body>
+</html>

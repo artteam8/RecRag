@@ -1,0 +1,12 @@
+fastapi
+sqlalchemy
+uvicorn[standard]
+python-multipart
+pydantic[email]
+python-jose
+python-docx
+python-pptx
+passlib
+httpx
+pypdf
+pymilvus

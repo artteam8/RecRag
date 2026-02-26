@@ -1,0 +1,14 @@
+__pycache__
+nohup.out
+misc
+volumes
+back2/letsencrypt-conf
+back2/letsencrypt-logs
+back2/letsencrypt-work
+back2/backend/main_bckp.py
+back2/backend/main_chat.py
+back2/web/new-patient/index_bckp.html
+back2/web/new-patient/index_test.html
+back2/web/case-public/index_bckp.html
+back2/web/assets/scripts_bckp.js
+back2/web/assets/scripts_test.js
